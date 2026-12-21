@@ -105,6 +105,10 @@ input[type=range]{width:100%; margin:0; accent-color:var(--accent); height:28px}
 .tog .caret{flex:none; font-size:12px; color:var(--muted)}
 .tog[aria-expanded="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
 .tog[aria-expanded="true"] .caret{color:var(--bg)}
+/* HUD altitude row: a second place to enter the same Altitude value that lives on the Rifle tab. */
+.altrow{display:flex; align-items:center; gap:12px; padding:8px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface)}
+.altrow label{font:600 13px/1.2 var(--body); white-space:nowrap; color:var(--ink)}
+.altrow input{flex:1; min-width:0; text-align:right}
 .tog:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
 /* Cards and fields */
@@ -378,6 +382,10 @@ input[type=range]{height:20px}
           <div class="toggles">
             <button type="button" class="tog" id="togWind" aria-expanded="false" aria-controls="windCard"><span>Wind</span><span class="caret" aria-hidden="true">&#9662;</span></button>
             <button type="button" class="tog" id="togShot" aria-expanded="false" aria-controls="shotCard"><span>Shot</span><span class="caret" aria-hidden="true">&#9662;</span></button>
+          </div>
+          <div class="altrow" id="altRow">
+            <label for="altHud">Altitude (ft)</label>
+            <input id="altHud" type="number" inputmode="numeric" min="-500" max="15000" step="100" value="0">
           </div>
 
           <section class="card" id="windCard" hidden aria-labelledby="h-wind">
@@ -2458,5 +2466,16 @@ function assessResult(inp, ctx){
 /*RELOAD_END*/
 </script>
 
+<script>
+/*HUDALT_START*/
+(function () {
+  // The HUD altitude box is only a second way to type into the Rifle tab's Altitude box (#alt). It does no maths and keeps no data of its own.
+  var a = document.getElementById('alt'), h = document.getElementById('altHud'); if (!a || !h) return;
+  function pull() { if (document.activeElement !== h) h.value = a.value; }
+  pull(); a.addEventListener('input', pull); a.addEventListener('change', pull); window.addEventListener('load', pull);
+  h.addEventListener('input', function () { a.value = h.value; a.dispatchEvent(new Event('input', { bubbles: true })); });
+})();
+/*HUDALT_END*/
+</script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){});}catch(e){}});}</script>
 </body></html>
