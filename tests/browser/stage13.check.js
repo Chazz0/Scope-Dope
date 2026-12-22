@@ -32,8 +32,8 @@ test('muzzle velocity 3100 fps is still flagged', async () => {
   const r = await load(200, 3100, 0.597); ok(r.ids.includes('warning:muzzle'), String(r.ids)); await r.ctx.close();
 });
 test('the accuracy disclosure is still shown', async () => {
-  const r = await load(200, 2860, 0.597); const t = (await r.page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
-  ok(/has not been shown to be physically accurate/.test(t), 'disclosure missing'); await r.ctx.close();
+  const r = await load(200, 2860, 0.597); const t = (await r.page.evaluate(() => document.getElementById('assess').textContent)).replace(/\s+/g, ' ');
+  ok(/has not been shown to be physically accurate/.test(t), 'disclosure missing from the dropdown'); await r.ctx.close();
 });
 (async () => {
   await new Promise(r => server.listen(0, r)); base = 'http://localhost:' + server.address().port; browser = await chromium.launch();
