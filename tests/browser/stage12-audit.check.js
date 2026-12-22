@@ -105,7 +105,7 @@ for (const [name, w, h] of [['phone 320', 320, 640], ['phone 390', 390, 844], ['
 }
 test('the standing disclosure is reachable on every tab without scrolling a menu: HUD, Chart and Rifle each state the limits', async () => {
   const { ctx, page } = await open();
-  for (const [tab, sel] of [['#tabHud', '#assessSum'], ['#tabChart', '#cAssessSum']]) { await page.click(tab); const t = await txt(page, sel); ok(/Not independently verified/i.test(t) && /not been shown to be physically accurate/i.test(t), tab + ': ' + t); }
+  for (const [tab, sel, sel3] of [['#tabHud', '#assessSum', '#assess'], ['#tabChart', '#cAssessSum', '#cAssess']]) { await page.click(tab); const s = (await txt(page, sel)).trim(); const t = await page.evaluate(q => document.querySelector(q).textContent, sel3); ok(s === 'Results may not be accurate. Calculated estimate.', tab + ' banner: ' + s); ok(/Not independently verified/i.test(t) && /not been shown to be physically accurate/i.test(t), tab + ' dropdown: ' + t); }
   await page.click('#tabRifle'); await page.waitForTimeout(200); const body = await page.evaluate(() => document.body.innerText);
   ok(/not been shown to be physically accurate/.test(body) && /not proof of real-world accuracy/.test(body) && /truing can absorb errors/i.test(body), 'Rifle tab disclosures');
   ok(/known, unresolved discrepancy/.test(body) && /Station pressure \(not sea-level pressure\)/.test(body), 'Rifle tab Coriolis and pressure notes');

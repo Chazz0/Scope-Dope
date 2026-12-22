@@ -24,7 +24,8 @@ const levels = (page) => page.$$eval('#assessList li', els => els.map(e => e.dat
 test('the standing label is always shown next to the result', async () => {
   const { ctx, page } = await open();
   const s = await txt(page, '#assessSum');
-  ok(/Calculated estimate/.test(s) && /not independently verified/i.test(s), 'label missing: ' + s);
+  ok(s.trim() === 'Results may not be accurate. Calculated estimate.', 'label missing: ' + s);
+  ok(/not independently verified/i.test(await page.evaluate(() => document.getElementById('assess').textContent)), 'dropdown statement missing');
   ok(await page.isVisible('#assess'), 'panel hidden');
   ok(page.errors.length === 0, page.errors.join(';')); await ctx.close();
 });
@@ -53,7 +54,7 @@ test('invalid input shows no assessment of a result', async () => {
   const { ctx, page } = await open();
   await set(page, 'v0', '');
   const l = await levels(page); ok(!l.some(x => x.startsWith('warning:')), 'assessed an invalid input: ' + l);
-  ok(/not independently verified/i.test(await txt(page, '#assessSum'))); await ctx.close();
+  ok(/not independently verified/i.test(await page.evaluate(() => document.getElementById('assess').textContent))); await ctx.close();
 });
 test('the panel adds no horizontal scroll at 400 px', async () => {
   const { ctx, page } = await open(); await set(page, 'dist', 900);
